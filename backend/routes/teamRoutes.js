@@ -2,6 +2,7 @@
 const router = require('express').Router();
 const { requireAuth } = require('../middleware/requireAuth');
 const { requireTeamMember } = require('../middleware/requireTeamMember');
+const { requireTeamAdmin } = require('../middleware/requireTeamAdmin');
 const teamController = require('../controllers/teamController');
 
 // Create a new team (authenticated)

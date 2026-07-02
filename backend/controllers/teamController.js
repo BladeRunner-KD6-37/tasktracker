@@ -2,6 +2,7 @@
 const mongoose = require('mongoose');
 const Team = require('../models/Team');
 const TeamMembership = require('../models/TeamMembership');
+const TeamTask = require('../models/TeamTask');
 
 // Helper to send consistent JSON responses
 const sendSuccess = (res, data, status = 200) => {
@@ -114,4 +115,126 @@ exports.getTeamDetails = async (req, res) => {
     createdAt: team.createdAt,
   };
   return sendSuccess(res, { team: result });
+};
+
+// Helper to count accepted admins in a team
+const countAcceptedAdmins = async (teamId) => {
+  return await TeamMembership.countDocuments({
+    team: teamId,
+    role: 'admin',
+    status: 'accepted',
+  });
+};
+
+/**
+ * DELETE /api/teams/:teamId/members/:userId
+ * Admin removes a member from the team and unassigns their tasks.
+ */
+exports.removeMember = async (req, res) => {
+  const { teamId, userId } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(teamId)) {
+    return sendError(res, 'Invalid team ID', 400);
+  }
+  if (!mongoose.Types.ObjectId.isValid(userId)) {
+    return sendError(res, 'Invalid user ID', 400);
+  }
+  try {
+    const membership = await TeamMembership.findOne({
+      team: teamId,
+      user: userId,
+      status: 'accepted',
+    });
+    if (!membership) {
+      return sendError(res, 'Membership not found', 404);
+    }
+    if (membership.role === 'admin') {
+      const adminCount = await countAcceptedAdmins(teamId);
+      if (adminCount <= 1) {
+        return sendError(res, 'A team must always have at least one admin.', 409);
+      }
+    }
+    const session = await mongoose.startSession();
+    session.startTransaction();
+    try {
+      await TeamMembership.deleteOne({ _id: membership._id }, { session });
+      await TeamTask.updateMany(
+        { team: teamId, assignedTo: userId },
+        { $set: { assignedTo: null } },
+        { session }
+      );
+      await session.commitTransaction();
+      session.endSession();
+      return sendSuccess(res, { message: 'Member removed successfully' });
+    } catch (txErr) {
+      await session.abortTransaction();
+      session.endSession();
+      return sendError(res, 'Failed to remove member', 500, txErr.message);
+    }
+  } catch (err) {
+    return sendError(res, 'Server error', 500, err.message);
+  }
+};
+
+/**
+ * PATCH /api/teams/:teamId/members/:userId
+ * Admin changes a member's role.
+ */
+exports.changeMemberRole = async (req, res) => {
+  const { teamId, userId } = req.params;
+  const { role } = req.body;
+  if (!['admin', 'member'].includes(role)) {
+    return sendError(res, 'Invalid role', 400);
+  }
+  if (!mongoose.Types.ObjectId.isValid(teamId)) {
+    return sendError(res, 'Invalid team ID', 400);
+  }
+  if (!mongoose.Types.ObjectId.isValid(userId)) {
+    return sendError(res, 'Invalid user ID', 400);
+  }
+  try {
+    const membership = await TeamMembership.findOne({
+      team: teamId,
+      user: userId,
+      status: 'accepted',
+    });
+    if (!membership) {
+      return sendError(res, 'Membership not found', 404);
+    }
+    if (membership.role === role) {
+      return sendSuccess(res, { membership });
+    }
+    if (membership.role === 'admin' && role === 'member') {
+      const adminCount = await countAcceptedAdmins(teamId);
+      if (adminCount <= 1) {
+        return sendError(res, 'A team must always have at least one admin.', 409);
+      }
+    }
+    membership.role = role;
+    await membership.save();
+    return sendSuccess(res, { membership });
+  } catch (err) {
+    return sendError(res, 'Server error', 500, err.message);
+  }
+};
+
+/**
+ * DELETE /api/teams/:teamId
+ * Soft delete a team by setting isDeleted = true.
+ */
+exports.softDeleteTeam = async (req, res) => {
+  const { teamId } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(teamId)) {
+    return sendError(res, 'Invalid team ID', 400);
+  }
+  try {
+    const team = await Team.findOne({ _id: teamId, isDeleted: false });
+    if (!team) {
+      return sendError(res, 'Team not found', 404);
+    }
+    team.isDeleted = true;
+    await team.save();
+    return sendSuccess(res, { message: 'Team deleted successfully' });
+  } catch (err) {
+    return sendError(res, 'Server error', 500, err.message);
+  }
 };
