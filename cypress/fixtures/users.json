@@ -1,0 +1,10 @@
+{
+  "admin": {
+    "email": "admin@example.com",
+    "password": "Password123!"
+  },
+  "member": {
+    "email": "member@example.com",
+    "password": "Password123!"
+  }
+}
