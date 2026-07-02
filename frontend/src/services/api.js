@@ -38,6 +38,23 @@ export const createTodo = (data) => apiClient.post('/todos', data).then((res) =>
 export const updateTodo = (id, data) => apiClient.patch(`/todos/${id}`, data).then((res) => res.data);
 export const deleteTodo = (id) => apiClient.delete(`/todos/${id}`).then((res) => res.data);
 
+// Team APIs
+export const getTeams = () => apiClient.get('/teams').then(res => res.data);
+export const createTeam = (data) => apiClient.post('/teams', data).then(res => res.data);
+export const getTeam = (teamId) => apiClient.get(`/teams/${teamId}`).then(res => res.data);
+export const getTeamMembers = (teamId) => apiClient.get(`/teams/${teamId}/members`).then(res => res.data);
+export const inviteMember = (teamId, data) => apiClient.post(`/teams/${teamId}/invite`, data).then(res => res.data);
+export const getPendingInvites = () => apiClient.get('/invites/pending').then(res => res.data);
+export const respondToInvite = (teamId, accept) => apiClient.post(`/teams/${teamId}/respond`, { accept }).then(res => res.data);
+
+// New Team To‑Do & Task APIs
+export const getTeamTodos = (teamId) => apiClient.get(`/teams/${teamId}/todos`).then(res => res.data);
+export const createTeamTodo = (teamId, data) => apiClient.post(`/teams/${teamId}/todos`, data).then(res => res.data);
+export const getTeamTasks = (teamId, todoId) => apiClient.get(`/teams/${teamId}/todos/${todoId}/tasks`).then(res => res.data);
+export const createTeamTask = (teamId, todoId, data) => apiClient.post(`/teams/${teamId}/todos/${todoId}/tasks`, data).then(res => res.data);
+export const updateTeamTask = (teamId, taskId, data) => apiClient.patch(`/teams/${teamId}/tasks/${taskId}`, data).then(res => res.data);
+export const getMyTasks = () => apiClient.get('/tasks/mine').then(res => res.data);
+
 export default {
   signup,
   login,
@@ -46,4 +63,17 @@ export default {
   createTodo,
   updateTodo,
   deleteTodo,
+  getTeams,
+  createTeam,
+  getTeam,
+  getTeamMembers,
+  inviteMember,
+  getPendingInvites,
+  respondToInvite,
+  getTeamTodos,
+  createTeamTodo,
+  getTeamTasks,
+  createTeamTask,
+  updateTeamTask,
+  getMyTasks,
 };
