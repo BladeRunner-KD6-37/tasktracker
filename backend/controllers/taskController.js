@@ -1,4 +1,17 @@
 const Task = require("../models/Task");
+const mongoose = require('mongoose');
+const TeamTask = require('../models/TeamTask');
+
+// Helper for consistent JSON responses
+const sendSuccess = (res, data, status = 200) => {
+  return res.status(status).json({ success: true, ...data });
+};
+
+const sendError = (res, message, status = 500, details) => {
+  const payload = { success: false, message };
+  if (details) payload.details = details;
+  return res.status(status).json(payload);
+};
 
 // @desc    Get all tasks (supports ?status=&priority=&search=&sortBy=)
 // @route   GET /api/tasks

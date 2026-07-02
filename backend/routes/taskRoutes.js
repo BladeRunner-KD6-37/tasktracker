@@ -6,9 +6,12 @@ const {
   createTask,
   updateTask,
   deleteTask,
+  getMyTasks,
 } = require("../controllers/taskController");
 
 router.route("/").get(getTasks).post(createTask);
+
+router.route("/mine").get(require("../middleware/requireAuth"), getMyTasks);
 
 router.route("/:id").get(getTaskById).put(updateTask).delete(deleteTask);
 
