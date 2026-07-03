@@ -46,7 +46,6 @@ const Dashboard = () => {
 
   const handleToggleTodo = async (todo) => {
     try {
-      // Toggle completed state
       const isCompleted = !(todo.completed || todo.status === 'completed');
       const updated = await updateTodo(todo._id || todo.id, { completed: isCompleted });
       
@@ -58,7 +57,6 @@ const Dashboard = () => {
     }
   };
 
-  // Get dynamic greeting
   const getGreeting = () => {
     const hour = new Date().getHours();
     if (hour < 12) return "Good morning";
@@ -76,187 +74,189 @@ const Dashboard = () => {
   const pendingTasksPreview = todos.filter((t) => !(t.completed || t.status === "completed")).slice(0, 4);
 
   return (
-    <div className="space-y-12 animate-fade-in">
-      {/* Dynamic Welcome Banner */}
-      <div className="relative glass-panel rounded-3xl p-8 sm:p-10 overflow-hidden bg-gradient-to-r from-slate-900 via-slate-900/80 to-indigo-950/20 border border-slate-900">
-        <div className="absolute top-0 right-0 w-[300px] h-[300px] rounded-full bg-indigo-500/5 blur-[80px] pointer-events-none" />
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-8">
-          <div className="space-y-3.5">
-            <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
-              {getGreeting()}, <span className="text-indigo-400">{user?.name || "Productive User"}!</span> 🚀
+    <div className="dashboard-page">
+      {/* Welcome Banner Card */}
+      <div className="welcome-banner">
+        <div className="welcome-banner-circle" />
+        <div className="welcome-grid">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <h1 className="welcome-title">
+              {getGreeting()}, <span>{user?.name || "Productive User"}!</span>
             </h1>
-            <p className="text-slate-400 font-medium text-sm sm:text-base">
-              Ready to win the day? You have <span className="text-indigo-300 font-bold">{pendingCount} pending</span> tasks on your list.
+            <p style={{ fontSize: '0.95rem', fontWeight: 500, color: 'var(--text-muted)' }}>
+              Ready to win the day? You have <strong style={{ color: 'var(--accent-color)', fontWeight: 800 }}>{pendingCount} pending</strong> tasks on your list.
             </p>
           </div>
           <Link
             to="/todos"
-            className="btn btn-primary self-start md:self-auto py-2.5 px-5 rounded-xl shadow-lg flex items-center space-x-2"
+            className="btn btn-primary"
+            style={{ textDecoration: 'none' }}
           >
             <span>Manage All Todos</span>
-            <FiArrowRight className="w-4 h-4" />
+            <FiArrowRight style={{ width: '16px', height: '16px' }} />
           </Link>
         </div>
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-20">
-          <LoadingSpinner />
+        <div className="loading-container">
+          <div className="editorial-spinner" />
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+        <div className="todos-grid-layout">
           
-          {/* Column 1 & 2: Stats & Quick Actions */}
-          <div className="lg:col-span-2 space-y-12">
+          {/* Left Column: Stats & Quick Add */}
+          <div className="todos-main-col">
             
-            {/* Stats Metrics Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
-              <div className="glass-panel-interactive rounded-2xl p-6 flex items-center space-x-4">
-                <div className="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
-                  <FiCheckSquare className="w-6 h-6" />
+            {/* Stats Metrics Cards */}
+            <div className="dashboard-stats-grid">
+              <div className="stat-card">
+                <div className="stat-icon-wrap stat-icon-purple">
+                  <FiCheckSquare style={{ width: '22px', height: '22px' }} />
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Items</p>
-                  <p className="text-2xl font-black text-white mt-0.5">{totalCount}</p>
+                  <p className="stat-label">Total Items</p>
+                  <p className="stat-num">{totalCount}</p>
                 </div>
               </div>
 
-              <div className="glass-panel-interactive rounded-2xl p-6 flex items-center space-x-4">
-                <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-                  <FiActivity className="w-6 h-6" />
+              <div className="stat-card">
+                <div className="stat-icon-wrap stat-icon-green">
+                  <FiActivity style={{ width: '22px', height: '22px' }} />
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Completed</p>
-                  <p className="text-2xl font-black text-white mt-0.5">{completedCount}</p>
+                  <p className="stat-label">Completed</p>
+                  <p className="stat-num">{completedCount}</p>
                 </div>
               </div>
 
-              <div className="glass-panel-interactive rounded-2xl p-6 flex items-center space-x-4">
-                <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
-                  <FiClock className="w-6 h-6" />
+              <div className="stat-card">
+                <div className="stat-icon-wrap stat-icon-red">
+                  <FiClock style={{ width: '22px', height: '22px' }} />
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Pending</p>
-                  <p className="text-2xl font-black text-white mt-0.5">{pendingCount}</p>
+                  <p className="stat-label">Pending</p>
+                  <p className="stat-num">{pendingCount}</p>
                 </div>
               </div>
             </div>
 
             {/* Quick Add Form Widget */}
-            <div className="glass-panel rounded-2xl p-8 border border-slate-900 relative">
-              <h3 className="text-base font-bold text-slate-300 mb-5 flex items-center space-x-2">
-                <FiPlus className="text-indigo-400" />
+            <div className="editorial-card">
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 800, marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <FiPlus style={{ color: 'var(--accent-color)', width: '18px', height: '18px' }} />
                 <span>Quick Add Task</span>
               </h3>
-              <form onSubmit={handleQuickAdd} className="flex gap-3">
+              <form onSubmit={handleQuickAdd} style={{ display: 'flex', gap: '12px' }}>
                 <input
                   type="text"
                   placeholder="What needs to be done next?"
                   value={quickTitle}
                   onChange={(e) => setQuickTitle(e.target.value)}
-                  className="flex-grow bg-slate-950/60 border-slate-800 focus:border-indigo-500 placeholder-slate-600 rounded-xl"
+                  className="form-input"
+                  style={{ flexGrow: 1 }}
                   required
                 />
                 <button
                   type="submit"
                   disabled={adding || !quickTitle.trim()}
-                  className="btn btn-primary rounded-xl px-5 flex items-center justify-center whitespace-nowrap"
+                  className="btn btn-primary"
+                  style={{ padding: '12px 24px' }}
                 >
                   {adding ? <LoadingSpinner /> : "Add Todo"}
                 </button>
               </form>
             </div>
 
-            {/* Completion Progress Display */}
-            <div className="glass-panel rounded-2xl p-8 border border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-8">
-              <div className="space-y-3.5 text-center sm:text-left">
-                <h3 className="text-lg font-bold text-white flex items-center justify-center sm:justify-start space-x-2">
-                  <FiTrendingUp className="text-indigo-400" />
-                  <span>Completion Rate</span>
-                </h3>
-                <p className="text-slate-400 text-sm font-medium">
-                  Keep checking off tasks to hit a perfect score this week.
-                </p>
-              </div>
-
-              {/* Progress Bar & Percentage */}
-              <div className="flex items-center space-x-4 w-full sm:w-auto flex-grow max-w-md justify-end">
-                <span className="text-2xl font-black text-indigo-400 whitespace-nowrap">
+            {/* Completion Rate Widget */}
+            <div className="editorial-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <FiTrendingUp style={{ color: 'var(--accent-color)', width: '18px', height: '18px' }} />
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 800 }}>Completion Rate</h3>
+                </div>
+                <span style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--accent-color)' }}>
                   {completionPercentage}%
                 </span>
-                <div className="w-full bg-slate-950 border border-slate-900 rounded-full h-3 relative overflow-hidden">
-                  <div
-                    className="bg-gradient-to-r from-indigo-500 to-violet-500 h-full rounded-full transition-all duration-500 shadow-[0_0_8px_rgba(99,102,241,0.5)]"
-                    style={{ width: `${completionPercentage}%` }}
-                  />
-                </div>
+              </div>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                Keep checking off tasks to hit a perfect score this week. Your progress updates in real-time.
+              </p>
+              <div className="progress-rate-bar-outer">
+                <div
+                  className="progress-rate-bar-inner"
+                  style={{ width: `${completionPercentage}%` }}
+                />
               </div>
             </div>
 
           </div>
 
-          {/* Column 3: Today's Focus Preview */}
-          <div className="glass-panel rounded-2xl p-8 border border-slate-900 flex flex-col h-full">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-base font-bold text-slate-300">Today's Focus</h3>
-              <span className="badge badge-priority-high font-extrabold text-[10px]">
-                {pendingTasksPreview.length} Active
-              </span>
-            </div>
+          {/* Right Column: Today's Focus Preview */}
+          <div className="todos-sidebar-col">
+            <div className="editorial-card" style={{ display: 'flex', flexDirection: 'column', minHeight: '320px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
+                <h3 style={{ fontSize: '1.1rem', fontWeight: 800 }}>Today's Focus</h3>
+                <span style={{ fontSize: '0.75rem', fontWeight: 700, padding: '4px 10px', backgroundColor: 'var(--accent-light)', color: 'var(--accent-color)', borderRadius: '12px' }}>
+                  {pendingTasksPreview.length} Active
+                </span>
+              </div>
 
-            <div className="flex-grow space-y-5">
-              {pendingTasksPreview.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center text-center p-8 text-slate-500">
-                  <div className="w-14 h-14 rounded-2xl bg-slate-950 flex items-center justify-center border border-slate-900 mb-3">
-                    <FiCheckSquare className="w-6 h-6 text-slate-600" />
-                  </div>
-                  <h4 className="text-slate-400 font-bold text-sm">All caught up!</h4>
-                  <p className="text-xs text-slate-500 mt-1 max-w-xs">
-                    No active pending tasks. Add a quick task to kickstart your work.
-                  </p>
-                </div>
-              ) : (
-                pendingTasksPreview.map((todo) => (
-                  <div
-                    key={todo._id || todo.id}
-                    className="p-5 rounded-xl bg-slate-950/40 border border-slate-900 hover:border-slate-800/80 flex items-center justify-between gap-5 group transition-all"
-                  >
-                    <div className="flex items-center space-x-3.5 min-w-0">
-                      <label className="todo-checkbox flex-shrink-0">
-                        <input
-                          type="checkbox"
-                          checked={todo.completed || todo.status === "completed"}
-                          onChange={() => handleToggleTodo(todo)}
-                        />
-                        <span className="checkmark" />
-                      </label>
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-200 truncate group-hover:text-white">
-                          {todo.title}
-                        </p>
-                        {todo.description && (
-                          <p className="text-xs text-slate-500 truncate mt-0.5">
-                            {todo.description}
-                          </p>
-                        )}
-                      </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', flexGrow: 1 }}>
+                {pendingTasksPreview.length === 0 ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', flexGrow: 1, padding: '24px 12px' }}>
+                    <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: 'var(--bg-color)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--success-color)', marginBottom: '12px' }}>
+                      <FiCheckSquare style={{ width: '20px', height: '20px' }} />
                     </div>
-                    
-                    <FiChevronRight className="w-4 h-4 text-slate-700 group-hover:text-slate-400 transition-colors" />
+                    <h4 style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--text-main)' }}>All caught up!</h4>
+                    <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '4px' }}>
+                      No active pending tasks. Add a quick task to kickstart your work.
+                    </p>
                   </div>
-                ))
+                ) : (
+                  pendingTasksPreview.map((todo) => (
+                    <div
+                      key={todo._id || todo.id}
+                      className="todo-item revealed"
+                      style={{ padding: '16px 20px', border: '1px solid var(--border-color)', boxShadow: 'none' }}
+                    >
+                      <div className="todo-item-left">
+                        <label className="todo-checkbox">
+                          <input
+                            type="checkbox"
+                            checked={todo.completed || todo.status === "completed"}
+                            onChange={() => handleToggleTodo(todo)}
+                          />
+                          <span className="checkmark" />
+                        </label>
+                        <div className="todo-item-info">
+                          <p className="todo-item-title" style={{ fontSize: '0.9rem' }}>
+                            {todo.title}
+                          </p>
+                          {todo.description && (
+                            <p className="todo-item-description" style={{ fontSize: '0.75rem' }}>
+                              {todo.description}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <FiChevronRight style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {totalCount > 4 && (
+                <Link
+                  to="/todos"
+                  className="btn btn-secondary"
+                  style={{ textDecoration: 'none', fontSize: '0.8rem', width: '100%', padding: '10px', marginTop: '16px', borderRadius: 'var(--border-radius-sm)' }}
+                >
+                  <span>View remaining tasks</span>
+                  <FiArrowRight style={{ width: '14px', height: '14px' }} />
+                </Link>
               )}
             </div>
-
-            {totalCount > 4 && (
-              <Link
-                to="/todos"
-                className="mt-6 pt-4 border-t border-slate-900 text-xs font-bold text-indigo-400 hover:text-indigo-300 flex items-center justify-center space-x-1.5 transition-colors self-center w-full"
-              >
-                <span>View remaining tasks</span>
-                <FiArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            )}
           </div>
 
         </div>

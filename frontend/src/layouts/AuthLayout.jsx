@@ -17,116 +17,97 @@ const AuthLayout = () => {
   const isActive = (path) => location.pathname === path;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#030712] text-slate-100">
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       {/* Sticky Premium Navbar */}
-      <header className="sticky top-0 z-50 bg-slate-950/80 backdrop-blur-md border-b border-slate-900">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            
-            {/* Logo */}
-            <Link to="/" className="flex items-center space-x-2.5 group">
-              <div className="w-9 h-9 rounded-lg bg-gradient-to-tr from-indigo-500 to-violet-500 flex items-center justify-center shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform duration-200">
-                <FiCheckSquare className="w-5 h-5 text-white" />
-              </div>
-              <span className="text-lg font-bold tracking-tight bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent group-hover:from-indigo-100 transition-colors">
-                Task Tracker
-              </span>
-            </Link>
-
-            {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center space-x-1">
-              <Link
-                to="/"
-                className={`px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 flex items-center space-x-2 ${
-                  isActive('/')
-                    ? 'bg-slate-900 text-white shadow-sm border border-slate-800'
-                    : 'text-slate-400 hover:text-slate-100 hover:bg-slate-900/40'
-                }`}
-              >
-                <FiLayout className="w-4 h-4" />
-                <span>Dashboard</span>
-              </Link>
-              <Link
-                to="/todos"
-                className={`px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 flex items-center space-x-2 ${
-                  isActive('/todos')
-                    ? 'bg-slate-900 text-white shadow-sm border border-slate-800'
-                    : 'text-slate-400 hover:text-slate-100 hover:bg-slate-900/40'
-                }`}
-              >
-                <FiCheckSquare className="w-4 h-4" />
-                <span>My Todos</span>
-              </Link>
-            </nav>
-
-            {/* User Profile & Logout */}
-            <div className="hidden md:flex items-center space-x-4">
-              <div className="flex items-center space-x-2.5 px-3 py-1.5 rounded-lg bg-slate-900/50 border border-slate-900">
-                <div className="w-6.5 h-6.5 rounded-full bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center">
-                  <FiUser className="w-3.5 h-3.5 text-indigo-400" />
-                </div>
-                <span className="text-xs font-semibold text-slate-300">{user?.name || 'User'}</span>
-              </div>
-              <button
-                onClick={handleLogout}
-                className="btn btn-secondary btn-sm flex items-center space-x-1.5 hover:border-rose-500/35 hover:text-rose-400"
-              >
-                <FiLogOut className="w-3.5 h-3.5" />
-                <span>Logout</span>
-              </button>
+      <header className="app-navbar">
+        <div className="nav-container">
+          
+          {/* Logo */}
+          <Link to="/" className="nav-logo">
+            <div className="nav-logo-icon">
+              <FiCheckSquare style={{ width: '18px', height: '18px' }} />
             </div>
+            <span>Task Tracker</span>
+          </Link>
 
-            {/* Mobile menu button */}
-            <div className="md:hidden flex items-center">
-              <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-2 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-900 focus:outline-none transition-colors border border-transparent hover:border-slate-800"
-              >
-                {mobileMenuOpen ? <FiX className="h-5.5 w-5.5" /> : <FiMenu className="h-5.5 w-5.5" />}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile menu */}
-        {mobileMenuOpen && (
-          <div className="md:hidden bg-slate-950 border-b border-slate-900 py-3 px-4 space-y-2 animate-fade-in">
+          {/* Desktop Navigation */}
+          <nav className="nav-links">
             <Link
               to="/"
-              className={`flex items-center space-x-2 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${
-                isActive('/') ? 'bg-slate-900 text-white' : 'text-slate-400 hover:bg-slate-900/50 hover:text-slate-100'
-              }`}
-              onClick={() => setMobileMenuOpen(false)}
+              className={`nav-link ${isActive('/') ? 'active' : ''}`}
             >
-              <FiLayout className="w-4.5 h-4.5" />
+              <FiLayout style={{ width: '15px', height: '15px' }} />
               <span>Dashboard</span>
             </Link>
             <Link
               to="/todos"
-              className={`flex items-center space-x-2 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${
-                isActive('/todos') ? 'bg-slate-900 text-white' : 'text-slate-400 hover:bg-slate-900/50 hover:text-slate-100'
-              }`}
+              className={`nav-link ${isActive('/todos') ? 'active' : ''}`}
+            >
+              <FiCheckSquare style={{ width: '15px', height: '15px' }} />
+              <span>My Todos</span>
+            </Link>
+          </nav>
+
+          {/* User Profile & Logout */}
+          <div className="nav-user-panel">
+            <div className="nav-user-badge">
+              <FiUser style={{ width: '13px', height: '13px' }} />
+              <span>{user?.name || 'User'}</span>
+            </div>
+            <button
+              onClick={handleLogout}
+              className="btn btn-secondary"
+              style={{ padding: '8px 16px', fontSize: '0.8rem' }}
+            >
+              <FiLogOut style={{ width: '13px', height: '13px' }} />
+              <span>Logout</span>
+            </button>
+          </div>
+
+          {/* Mobile menu button */}
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="mobile-menu-btn"
+            aria-label="Toggle navigation menu"
+          >
+            {mobileMenuOpen ? <FiX style={{ width: '22px', height: '22px' }} /> : <FiMenu style={{ width: '22px', height: '22px' }} />}
+          </button>
+        </div>
+
+        {/* Mobile menu drawer */}
+        {mobileMenuOpen && (
+          <div className="mobile-menu-drawer">
+            <Link
+              to="/"
+              className={`mobile-nav-link ${isActive('/') ? 'active' : ''}`}
               onClick={() => setMobileMenuOpen(false)}
             >
-              <FiCheckSquare className="w-4.5 h-4.5" />
+              <FiLayout style={{ width: '16px', height: '16px' }} />
+              <span>Dashboard</span>
+            </Link>
+            <Link
+              to="/todos"
+              className={`mobile-nav-link ${isActive('/todos') ? 'active' : ''}`}
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <FiCheckSquare style={{ width: '16px', height: '16px' }} />
               <span>My Todos</span>
             </Link>
             
-            <div className="pt-3 border-t border-slate-900 flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <div className="w-7 h-7 rounded-full bg-indigo-500/20 flex items-center justify-center">
-                  <FiUser className="w-4 h-4 text-indigo-400" />
-                </div>
-                <span className="text-xs font-semibold text-slate-300">{user?.name || 'User'}</span>
+            <div className="mobile-user-panel">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem', fontWeight: 600 }}>
+                <FiUser style={{ width: '15px', height: '15px' }} />
+                <span>{user?.name || 'User'}</span>
               </div>
               <button
                 onClick={() => {
                   setMobileMenuOpen(false);
                   handleLogout();
                 }}
-                className="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/10 border border-rose-500/20 text-rose-400 hover:bg-rose-500 hover:text-white flex items-center space-x-1.5 transition-all"
+                className="btn btn-danger"
+                style={{ padding: '8px 16px', fontSize: '0.75rem' }}
               >
-                <FiLogOut className="w-3.5 h-3.5" />
+                <FiLogOut style={{ width: '13px', height: '13px' }} />
                 <span>Logout</span>
               </button>
             </div>
@@ -135,12 +116,12 @@ const AuthLayout = () => {
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+      <main style={{ flexGrow: 1, maxWidth: '1400px', width: '100%', margin: '0 auto', padding: 'var(--spacing-md) var(--spacing-md) var(--spacing-lg)' }}>
         <Outlet />
       </main>
 
       {/* Footer */}
-      <footer className="bg-slate-950 border-t border-slate-900 py-6 text-center text-xs text-slate-500">
+      <footer style={{ borderTop: '1px solid var(--border-color)', padding: '24px 0', textAlign: 'center', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
         <p>&copy; {new Date().getFullYear()} Task Tracker. All rights reserved.</p>
       </footer>
     </div>
