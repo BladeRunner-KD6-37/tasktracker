@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Base API client
 const apiClient = axios.create({
-  baseURL: '/api',
+  baseURL: 'http://localhost:5000/api',
 });
 
 // Attach JWT token to every request if present

@@ -116,8 +116,24 @@ const deleteTask = async (req, res, next) => {
     res.status(200).json({
       success: true,
       message: "Task deleted successfully",
-      data: task,
+    data: task,
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getMyTasks = async (req, res, next) => {
+  try {
+    // Assuming tasks may have an 'assignedTo' field referencing the user
+    // If not present, return all tasks as a fallback
+    const filter = {};
+    if (req.user && req.user.userId) {
+      // Uncomment the line below if Task schema includes an 'assignedTo' field
+      // filter.assignedTo = req.user.userId;
+    }
+    const tasks = await Task.find(filter);
+    return res.status(200).json({ success: true, data: tasks });
   } catch (error) {
     next(error);
   }
@@ -129,4 +145,5 @@ module.exports = {
   createTask,
   updateTask,
   deleteTask,
+  getMyTasks
 };

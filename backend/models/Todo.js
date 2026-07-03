@@ -32,6 +32,7 @@ const todoSchema = new mongoose.Schema(
 todoSchema.set('toJSON', {
   transform: (doc, ret) => {
     ret.id = ret._id;
+    ret.completed = ret.status === 'completed';
     delete ret._id;
     delete ret.__v;
     return ret;
